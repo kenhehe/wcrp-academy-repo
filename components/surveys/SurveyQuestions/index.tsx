@@ -2,8 +2,13 @@
 
 // The questions as a participant sees them: phone-first, large tap targets, native inputs
 // (fieldset + legend) so screen readers and keyboards work without extra wiring.
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { AnswerValue, SurveyQuestionView, SurveyQuestionsProps } from './types'
+
+// Above this many tiles, a plain scroll (e.g. a full country list) is unusable on a phone:
+// show a filter box instead of changing how options are stored or answered.
+const FILTER_ABOVE = 8
 
 const TILE = cn(
   'flex min-h-12 cursor-pointer items-center rounded-lg border border-border bg-muted/40 text-base transition-colors',
@@ -54,9 +59,28 @@ function Likert({ q, value, onChange, disabled }: { q: SurveyQuestionView; value
 
 function Choices({ q, value, onChange, multi, disabled }: { q: SurveyQuestionView; value: AnswerValue | undefined; onChange: (v: AnswerValue | undefined) => void; multi: boolean; disabled?: boolean }) {
   const picked = Array.isArray(value) ? value : []
+  const options = q.options ?? []
+  const [filter, setFilter] = useState('')
+  const visible = filter.trim()
+    ? options.filter(o => o.toLowerCase().includes(filter.trim().toLowerCase()))
+    : options
   return (
     <div className="flex flex-col gap-2">
-      {(q.options ?? []).map(option => (
+      {options.length > FILTER_ABOVE && (
+        <input
+          type="text"
+          value={filter}
+          onChange={e => setFilter(e.target.value)}
+          disabled={disabled}
+          placeholder="Type to filter…"
+          aria-label={`Filter ${options.length} choices`}
+          className="mb-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        />
+      )}
+      {options.length > FILTER_ABOVE && visible.length === 0 && (
+        <p className="text-sm text-muted-foreground">No matches for &quot;{filter}&quot;.</p>
+      )}
+      {visible.map(option => (
         <label key={option} className="relative">
           <input
             type={multi ? 'checkbox' : 'radio'}
