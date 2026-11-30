@@ -19,7 +19,8 @@ import {
   type ActionResult, type NewSurveyInput, type QuestionInput, type SubmissionStage, type SurveyDetailsInput,
   type SurveyQuestionItem, type SurveyStatus, type SurveyTimesInput,
 } from '@/lib/data/surveys.types'
-import { syncJobs } from '@/lib/surveys/email/send'
+import { EMAIL_NOT_SET_UP, emailConfig } from '@/lib/surveys/email/config'
+import { sendNow, syncJobs, type SendResult } from '@/lib/surveys/email/send'
 
 const MAX_OWN_QUESTIONS = 30
 const LOCKED = 'Questions are locked: people have already answered this survey.'
@@ -227,10 +228,12 @@ export async function setSurveyStatus(surveyId: string, status: SurveyStatus): P
 }
 
 // Opens the post-survey ahead of its scheduled time, for an in-person signal at the end of
-// the event rather than waiting for post_opens_at. Only moves that one timestamp: the
-// scheduled emails (Send tab) keep firing at their original times, since those jobs were
-// already set up from the windows the survey was opened with and this never calls syncJobs.
-export async function openPostSurveyNow(surveyId: string): Promise<ActionResult> {
+// the event rather than waiting for post_opens_at, and emails the post-survey invite right
+// away to everyone who hasn't answered it yet (the same people the "post_open" scheduled
+// email would reach, just not waiting for it). syncJobs rebases the later reminders
+// (+1h, +24h, close-24h) on this real opening moment; the original "post_open" job is
+// cancelled instead of left to fire again and double up on the invite just sent here.
+export async function openPostSurveyNow(surveyId: string): Promise<ActionResult<{ result: SendResult }>> {
   const user = await requireAcademyAdmin()
   const db = createAdminClient()
   const survey = must('survey query', await db
@@ -244,10 +247,17 @@ export async function openPostSurveyNow(surveyId: string): Promise<ActionResult>
   if (survey.post_opens_at && new Date(survey.post_opens_at).getTime() <= now) return fail('The post-survey is already open.')
 
   must('survey post-open update', await db.from('survey_events').update({ post_opens_at: new Date(now).toISOString() }).eq('id', surveyId))
-  await logAction(db, user.id, 'survey.post_open_now', surveyId)
+  await syncJobs(db, surveyId)
+  must('post-open job cancel', await db.from('survey_email_jobs')
+    .update({ status: 'cancelled' }).eq('survey_event_id', surveyId).eq('rule', 'post_open').eq('status', 'scheduled'))
+
+  const result: SendResult = emailConfig()
+    ? await sendNow(db, surveyId, 'invite_post')
+    : { sent: 0, failed: 0, waiting: 0, reason: EMAIL_NOT_SET_UP }
+  await logAction(db, user.id, 'survey.post_open_now', surveyId, { sent: result.sent, failed: result.failed, waiting: result.waiting })
 
   revalidateSurveys()
-  return { ok: true }
+  return { ok: true, result }
 }
 
 export async function deleteSurvey(surveyId: string): Promise<ActionResult> {

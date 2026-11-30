@@ -2,7 +2,8 @@
 
 // A manual override for the post-survey's start time: an in-person signal at the end of the
 // event (not a timer). Shown only while the survey is active and the post window hasn't
-// opened yet. Doesn't touch the scheduled emails (Send tab) — they keep their original times.
+// opened yet. Emails the post-survey invite immediately to everyone who hasn't answered it
+// yet; the later reminders (Send tab) are rebased on this real opening moment.
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 import { Zap } from 'lucide-react'
@@ -20,9 +21,13 @@ export default function OpenPostNowButton({ surveyId }: { surveyId: string }) {
   function confirm() {
     startTransition(async () => {
       try {
-        const result = await openPostSurveyNow(surveyId)
-        if (!result.ok) { toast.error(result.error); return }
-        toast.success('The post-survey is open')
+        const outcome = await openPostSurveyNow(surveyId)
+        if (!outcome.ok) { toast.error(outcome.error); return }
+        const { result } = outcome
+        toast.success('The post-survey is open', {
+          description: `${result.sent} invite${result.sent === 1 ? '' : 's'} sent${result.failed ? `, ${result.failed} failed` : ''}`
+            + (result.reason ? ` · ${result.reason}` : ''),
+        })
         setOpen(false)
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Could not open the post-survey')
@@ -42,8 +47,8 @@ export default function OpenPostNowButton({ surveyId }: { surveyId: string }) {
             <AlertDialogTitle>Open the post-survey now?</AlertDialogTitle>
             <AlertDialogDescription>
               People can answer the post-survey from this moment on, ahead of its scheduled opening time, through
-              their personal links or the QR code. The scheduled emails on the Send tab keep their original times —
-              this doesn&apos;t send anything.
+              their personal links or the QR code. Everyone who hasn&apos;t answered it yet gets the post-survey
+              invite email right away, instead of waiting for its scheduled time.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

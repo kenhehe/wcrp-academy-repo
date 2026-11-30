@@ -149,21 +149,28 @@ export default async function ResultsTab({ surveyId, progress }: { surveyId: str
             <CardDescription>From the pre-survey. Counts under 5 are shown as &quot;fewer than 5&quot;.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6 md:grid-cols-2">
-            {r.who.map(w => (
-              <Table key={w.versionId}>
-                <TableHeader>
-                  <TableRow><TableHead>{w.text}</TableHead><TableHead className="text-right">People</TableHead></TableRow>
-                </TableHeader>
-                <TableBody>
-                  {w.options.map((o, i) => (
-                    <TableRow key={o}>
-                      <TableCell className="whitespace-normal">{o}</TableCell>
-                      <TableCell className="text-right tabular-nums">{showCount(w.counts[i])}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            ))}
+            {r.who.map(w => {
+              // Long option lists (e.g. every country) would otherwise fill the page with
+              // rows nobody picked; only options someone actually chose are worth showing.
+              const answered = w.options.map((o, i) => ({ option: o, count: w.counts[i] })).filter(x => x.count > 0)
+              return (
+                <Table key={w.versionId}>
+                  <TableHeader>
+                    <TableRow><TableHead>{w.text}</TableHead><TableHead className="text-right">People</TableHead></TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {answered.length === 0 ? (
+                      <TableRow><TableCell colSpan={2} className="text-center text-muted-foreground">Nobody has answered yet.</TableCell></TableRow>
+                    ) : answered.map(a => (
+                      <TableRow key={a.option}>
+                        <TableCell className="whitespace-normal">{a.option}</TableCell>
+                        <TableCell className="text-right tabular-nums">{showCount(a.count)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )
+            })}
           </CardContent>
         </Card>
       )}
