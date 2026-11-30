@@ -8,6 +8,7 @@ import { AlertTriangle, Check, Mail, Send, X } from 'lucide-react'
 import StatusBadge from '@/components/base/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import LocalDateTime from '@/components/surveys/LocalDateTime'
@@ -44,6 +45,7 @@ function Switch({ on, disabled, label, onChange }: { on: boolean; disabled: bool
 
 export default function SendTab({ surveyId, status, overview }: { surveyId: string; status: SurveyStatus; overview: SendOverview }) {
   const [testKind, setTestKind] = useState<EmailKind>('invite_pre')
+  const [testTo, setTestTo] = useState('')
   const [pending, startTransition] = useTransition()
   const ready = overview.configured && !overview.needsMigration
 
@@ -147,8 +149,8 @@ export default function SendTab({ surveyId, status, overview }: { surveyId: stri
 
       <Card>
         <CardHeader>
-          <CardTitle>Send yourself a test</CardTitle>
-          <CardDescription>See how an email looks in your inbox and check it doesn&apos;t land in spam. The link in it asks for an email.</CardDescription>
+          <CardTitle>Send a test</CardTitle>
+          <CardDescription>See how an email looks in an inbox and check it doesn&apos;t land in spam. The link in it asks for an email. Leave the address blank to send it to your own account&apos;s email.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-3">
           <Select value={testKind} onValueChange={v => { if (v) setTestKind(v as EmailKind) }} items={KIND_ITEMS}>
@@ -157,9 +159,17 @@ export default function SendTab({ surveyId, status, overview }: { surveyId: stri
               {EMAIL_KINDS.map(k => <SelectItem key={k} value={k}>{EMAIL_KIND_LABELS[k]}</SelectItem>)}
             </SelectContent>
           </Select>
+          <Input
+            type="email"
+            value={testTo}
+            onChange={e => setTestTo(e.target.value)}
+            placeholder="Your account's email"
+            aria-label="Send the test to"
+            className="w-64"
+          />
           <Button variant="outline" disabled={!overview.configured || pending}
-            onClick={() => run(() => sendTestToMe(surveyId, testKind), ({ to }) => toast.success(`Test sent to ${to}`))}>
-            Send me a test
+            onClick={() => run(() => sendTestToMe(surveyId, testKind, testTo), ({ to }) => toast.success(`Test sent to ${to}`))}>
+            Send test
           </Button>
         </CardContent>
       </Card>

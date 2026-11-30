@@ -12,7 +12,7 @@ import { resolveStatus } from './academy-events.types'
 import { emptyProgress, progressBySurvey, type ParticipantRef, type SubmissionRef } from './survey-progress'
 import { EMAIL_KIND_LABELS, participantStatus, type ParticipantListItem } from './survey-participants'
 import { buildResults, type ResultAnswer, type SurveyResults } from './survey-results'
-import { surveyableEvents } from './survey-setup'
+import { stageWindow, surveyableEvents } from './survey-setup'
 import {
   type CatalogueOption, type EmailKind, type EmailLogStatus, type ParticipantSource, type QuestionStage,
   type QuestionType, type SubmissionStage, type SubmissionStatus, type SurveyAcademyEvent,
@@ -150,8 +150,9 @@ export const getSurveyBySlug = cache(async (slug: string): Promise<SurveyDetail 
   ])
   return {
     survey, academyEvent, questions, locked,
-    progress:  progress.get(survey.id) ?? emptyProgress(),
-    afterOpen: hasOpened(survey.post_opens_at),
+    progress:       progress.get(survey.id) ?? emptyProgress(),
+    afterOpen:      hasOpened(survey.post_opens_at),
+    canOpenPostNow: stageWindow(survey.status, survey.post_opens_at, survey.post_closes_at, Date.now()) === 'not_open',
   }
 })
 

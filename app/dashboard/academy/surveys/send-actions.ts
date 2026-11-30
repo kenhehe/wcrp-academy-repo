@@ -7,6 +7,7 @@ import { requireAcademyAdmin } from '@/lib/auth/guards'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { must } from '@/lib/supabase/must'
 import { EMAIL_RULES, windowOpen } from '@/lib/data/survey-email-rules'
+import { isValidEmail, normalizeEmail } from '@/lib/data/survey-participants'
 import { EMAIL_KINDS, type ActionResult, type EmailKind, type SurveyEventRow } from '@/lib/data/surveys.types'
 import { EMAIL_NOT_SET_UP, emailConfig } from '@/lib/surveys/email/config'
 import { sendNow, sendTestEmail, type SendResult } from '@/lib/surveys/email/send'
@@ -54,18 +55,22 @@ export async function setRuleEnabled(surveyId: string, rule: string, on: boolean
   return { ok: true }
 }
 
-// A sample to the signed-in admin's own address, with a link that asks for an email
-export async function sendTestToMe(surveyId: string, kind: EmailKind): Promise<ActionResult<{ to: string }>> {
+// A sample to the signed-in admin's own address by default, with a link that asks for an
+// email. `to` lets the admin send it somewhere else instead (e.g. a shared mailbox), since
+// their own login address isn't always where they want to check deliverability.
+export async function sendTestToMe(surveyId: string, kind: EmailKind, to?: string): Promise<ActionResult<{ to: string }>> {
   const user = await requireAcademyAdmin()
   if (!(EMAIL_KINDS as readonly string[]).includes(kind)) return fail('Unknown email.')
-  if (!user.email) return fail('Your account has no email address.')
+  const address = to?.trim() ? normalizeEmail(to) : user.email
+  if (!address) return fail('Your account has no email address.')
+  if (!isValidEmail(address)) return fail('That doesn\'t look like a valid email address.')
   if (!emailConfig()) return fail(EMAIL_NOT_SET_UP)
   const db = createAdminClient()
   try {
-    await sendTestEmail(db, surveyId, kind, user.email)
+    await sendTestEmail(db, surveyId, kind, address)
   } catch (err) {
     return fail(`The mail server refused it: ${err instanceof Error ? err.message : String(err)}`)
   }
-  must('survey admin log insert', await db.from('survey_admin_log').insert({ actor_id: user.id, action: 'email.test', survey_event_id: surveyId, detail: { kind } }))
-  return { ok: true, to: user.email }
+  must('survey admin log insert', await db.from('survey_admin_log').insert({ actor_id: user.id, action: 'email.test', survey_event_id: surveyId, detail: { kind, to: address } }))
+  return { ok: true, to: address }
 }

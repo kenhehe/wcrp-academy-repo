@@ -18,6 +18,7 @@ import SetupQuestions from './_components/SetupQuestions'
 import DeleteSurveyButton from './_components/DeleteSurveyButton'
 import ParticipantsTab from './_components/ParticipantsTab'
 import SurveyStatusButton from './_components/SurveyStatusButton'
+import OpenPostNowButton from './_components/OpenPostNowButton'
 import QrTab from './_components/QrTab'
 import SendTab from './_components/SendTab'
 import ResultsTab from './_components/ResultsTab'
@@ -52,7 +53,7 @@ export default async function SurveyPage({ params, searchParams }: PageProps) {
   const tab: SurveyTabId = SURVEY_TABS.find(t => t.id === sp.tab)?.id ?? 'setup'
   const detail = await getSurveyBySlug(slug)
   if (!detail) notFound()
-  const { survey, academyEvent, questions, progress, locked, afterOpen } = detail
+  const { survey, academyEvent, questions, progress, locked, afterOpen, canOpenPostNow } = detail
 
   const funnel = [
     { value: progress.participants, label: 'participants' },
@@ -92,6 +93,7 @@ export default async function SurveyPage({ params, searchParams }: PageProps) {
               <Eye data-icon="inline-start" aria-hidden="true" />
               Preview as participant
             </Link>
+            {canOpenPostNow && <OpenPostNowButton surveyId={survey.id} />}
             <SurveyStatusButton surveyId={survey.id} status={survey.status} />
           </>
         }

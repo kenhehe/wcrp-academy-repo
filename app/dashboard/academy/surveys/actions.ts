@@ -226,6 +226,30 @@ export async function setSurveyStatus(surveyId: string, status: SurveyStatus): P
   return { ok: true }
 }
 
+// Opens the post-survey ahead of its scheduled time, for an in-person signal at the end of
+// the event rather than waiting for post_opens_at. Only moves that one timestamp: the
+// scheduled emails (Send tab) keep firing at their original times, since those jobs were
+// already set up from the windows the survey was opened with and this never calls syncJobs.
+export async function openPostSurveyNow(surveyId: string): Promise<ActionResult> {
+  const user = await requireAcademyAdmin()
+  const db = createAdminClient()
+  const survey = must('survey query', await db
+    .from('survey_events').select('id,status,post_opens_at,post_closes_at').eq('id', surveyId).maybeSingle()) as
+    { id: string; status: SurveyStatus; post_opens_at: string | null; post_closes_at: string | null } | null
+  if (!survey) return fail('Survey not found.')
+  if (survey.status !== 'active') return fail('Open the survey first.')
+  if (!survey.post_closes_at) return fail('Set when the post-survey closes first (Setup).')
+  const now = Date.now()
+  if (new Date(survey.post_closes_at).getTime() <= now) return fail('The post-survey\'s closing time has already passed. Push it back first (Setup).')
+  if (survey.post_opens_at && new Date(survey.post_opens_at).getTime() <= now) return fail('The post-survey is already open.')
+
+  must('survey post-open update', await db.from('survey_events').update({ post_opens_at: new Date(now).toISOString() }).eq('id', surveyId))
+  await logAction(db, user.id, 'survey.post_open_now', surveyId)
+
+  revalidateSurveys()
+  return { ok: true }
+}
+
 export async function deleteSurvey(surveyId: string): Promise<ActionResult> {
   const user = await requireAcademyAdmin()
   const db = createAdminClient()
