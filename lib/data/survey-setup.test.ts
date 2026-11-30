@@ -87,7 +87,7 @@ describe('local datetime inputs', () => {
 })
 
 describe('suggestWindows', () => {
-  it('opens the before-survey a week ahead and keeps the after-survey open two weeks', () => {
+  it('opens the pre-survey a week ahead and keeps the post-survey open two weeks', () => {
     const w = suggestWindows(new Date(2026, 10, 23, 9, 0), new Date(2026, 10, 27, 17, 0))
     expect(toLocalInput(w.preOpensAt)).toBe('2026-11-16T09:00')
     expect(toLocalInput(w.preClosesAt)).toBe('2026-11-23T09:00')
@@ -144,8 +144,8 @@ describe('windowsVsEvent', () => {
   it('warns when the event moved after the windows were set', () => {
     const moved = eventFromCatalogue('2027-02-08', '2027-02-26')
     expect(windowsVsEvent(suggested, moved.eventStart, moved.eventEnd)).toBe(
-      'The Academy catalogue has the event on 8 Feb to 26 Feb 2027, but the before-survey closes on 11 Jan '
-      + 'and the after-survey opens on 29 Jan. Check the survey windows.',
+      'The Academy catalogue has the event on 8 Feb to 26 Feb 2027, but the pre-survey closes on 11 Jan '
+      + 'and the post-survey opens on 29 Jan. Check the survey windows.',
     )
   })
 
@@ -180,9 +180,9 @@ describe('checkSurveyTimes', () => {
 
   it('names the first problem', () => {
     expect(checkSurveyTimes({ ...ok, postClosesAt: 'not a date' })).toBe('Set when each survey opens and closes.')
-    expect(checkSurveyTimes({ ...ok, preClosesAt: ok.preOpensAt })).toBe('The before-survey closes before it opens.')
-    expect(checkSurveyTimes({ ...ok, postClosesAt: '2026-11-27T08:00:00Z' })).toBe('The after-survey closes before it opens.')
-    expect(checkSurveyTimes({ ...ok, postOpensAt: '2026-11-10T00:00:00Z' })).toBe('The after-survey opens before the before-survey.')
+    expect(checkSurveyTimes({ ...ok, preClosesAt: ok.preOpensAt })).toBe('The pre-survey closes before it opens.')
+    expect(checkSurveyTimes({ ...ok, postClosesAt: '2026-11-27T08:00:00Z' })).toBe('The post-survey closes before it opens.')
+    expect(checkSurveyTimes({ ...ok, postOpensAt: '2026-11-10T00:00:00Z' })).toBe('The post-survey opens before the pre-survey.')
   })
 })
 

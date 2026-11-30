@@ -24,7 +24,7 @@ describe('renderSurveyEmail', () => {
     expect(email.html).not.toContain('<#4>')
     expect(email.html).toContain('href="https://example.org/s/cmip/post?t=abc"')
     expect(email.html).toContain('Stop reminders for this survey')
-    expect(email.text).toContain('Start the after-survey: https://example.org/s/cmip/post?t=abc')
+    expect(email.text).toContain('Start the post-survey: https://example.org/s/cmip/post?t=abc')
     expect(email.text).toContain('27 Oct 2026, 15:59 UTC (23:59 PHT / UTC+8)')
   })
 

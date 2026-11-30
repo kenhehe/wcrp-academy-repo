@@ -13,7 +13,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 const PAST: AcademyStatus = 'Past training'
 
-// A past event can't get a new survey: its before-survey would come after the event.
+// A past event can't get a new survey: its pre-survey would come after the event.
 // `status` is resolveStatus()'s, worked out from the dates for today.
 export function eventHasEnded(status: string): boolean {
   return status === PAST
@@ -201,9 +201,9 @@ export function checkSurveyTimes(t: Partial<SurveyTimesInput>): string | null {
   if (preOpen === null || preClose === null || postOpen === null || postClose === null) {
     return 'Set when each survey opens and closes.'
   }
-  if (preClose <= preOpen) return 'The before-survey closes before it opens.'
-  if (postClose <= postOpen) return 'The after-survey closes before it opens.'
-  if (postOpen < preOpen) return 'The after-survey opens before the before-survey.'
+  if (preClose <= preOpen) return 'The pre-survey closes before it opens.'
+  if (postClose <= postOpen) return 'The post-survey closes before it opens.'
+  if (postOpen < preOpen) return 'The post-survey opens before the pre-survey.'
   return null
 }
 
@@ -212,8 +212,8 @@ const dayNumber = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate
 const localDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 
 // A warning when the catalogue's event dates and the windows no longer line up, typically
-// because the event moved on WordPress after the windows were set: the before-survey should
-// close on the event's first day and the after-survey open on its last, give or take a day.
+// because the event moved on WordPress after the windows were set: the pre-survey should
+// close on the event's first day and the post-survey open on its last, give or take a day.
 // Never blocks saving. Local time, so call it in the browser.
 export function windowsVsEvent(windows: Record<WindowKey, string>, eventStart: string, eventEnd: string): string | null {
   const start = fromLocalInput(eventStart), end = fromLocalInput(eventEnd)
@@ -222,8 +222,8 @@ export function windowsVsEvent(windows: Record<WindowKey, string>, eventStart: s
   const off = (a: Date, b: Date) => Math.abs(dayNumber(a) - dayNumber(b)) > 1
   if (!off(preClose, start) && !off(postOpen, end)) return null
   const days = formatCatalogueDays(eventStart.slice(0, 10), eventEnd.slice(0, 10))
-  return `The Academy catalogue has the event on ${days}, but the before-survey closes on ${localDay.format(preClose)} `
-    + `and the after-survey opens on ${localDay.format(postOpen)}. Check the survey windows.`
+  return `The Academy catalogue has the event on ${days}, but the pre-survey closes on ${localDay.format(preClose)} `
+    + `and the post-survey opens on ${localDay.format(postOpen)}. Check the survey windows.`
 }
 
 export function checkTitle(title: string): string | null {

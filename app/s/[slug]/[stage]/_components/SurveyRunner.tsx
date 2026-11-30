@@ -174,8 +174,8 @@ export default function SurveyRunner({ slug, stage, title, minutes, questions, i
             {stage === 'post'
               ? 'You can close this page.'
               : result.confirmationSent
-                ? 'We\'ve emailed you a link for the after-survey: keep it for when the event ends.'
-                : 'We\'ll email you the link to the after-survey when the event ends.'}
+                ? 'We\'ve emailed you a link for the post-survey: keep it for when the event ends.'
+                : 'We\'ll email you the link to the post-survey when the event ends.'}
           </p>
         </div>
       )}

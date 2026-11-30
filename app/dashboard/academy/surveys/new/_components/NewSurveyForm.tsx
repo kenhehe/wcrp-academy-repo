@@ -31,11 +31,11 @@ const MAX_LISTED = 100
 const EMPTY_TIMES: LocalTimes = { eventStart: '', eventEnd: '', windows: {} }
 
 const EMAILS: [string, string][] = [
-  ['Before-survey invite', 'when the before-survey opens'],
-  ['Before-survey reminder', '24 h before it closes, to people who haven\'t answered'],
-  ['Thank-you with the after-survey link', 'to people who answered the before-survey by QR code'],
-  ['After-survey invite', 'when the after-survey opens'],
-  ['After-survey reminders', '1 h and 24 h after it opens, and 24 h before it closes, to people who answered before but not after'],
+  ['Pre-survey invite', 'when the pre-survey opens'],
+  ['Pre-survey reminder', '24 h before it closes, to people who haven\'t answered'],
+  ['Thank-you with the post-survey link', 'to people who answered the pre-survey by QR code'],
+  ['Post-survey invite', 'when the post-survey opens'],
+  ['Post-survey reminders', '1 h and 24 h after it opens, and 24 h before it closes, to people who answered before but not after'],
 ]
 
 // '2026-11-18' → '18 Nov 2026', the same on server and browser
@@ -283,7 +283,7 @@ export default function NewSurveyForm({ catalogue, core }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 px-3 py-2.5">
             <span className="text-sm">
               <span className="block font-medium">Core questions are included</span>
-              <span className="text-muted-foreground">{corePre} in the before-survey, {corePost} in the after-survey; the same in every survey, so results compare across events.</span>
+              <span className="text-muted-foreground">{corePre} in the pre-survey, {corePost} in the post-survey; the same in every survey, so results compare across events.</span>
             </span>
             <Button type="button" variant="outline" size="sm" aria-expanded={showCore} onClick={() => setShowCore(v => !v)}>
               {showCore ? 'Hide core questions' : 'Show core questions'}

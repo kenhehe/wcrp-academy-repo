@@ -71,33 +71,33 @@ function copyFor(c: EmailContent): Copy {
       subject: `Before ${t}: a 2-minute survey`, preheader: 'Tell us where you\'re starting from. It takes about 2 minutes.',
       heading: 'Where are you starting from?',
       lead: 'Thank you for registering. We ask a few short questions before the event and the same ones after, to see what it changed for you.',
-      button: 'Start the before-survey', step: 1, step1Done: false, facts: [time, ['Closes', `${closes}, when the event starts`], privacy], why: registered,
+      button: 'Start the pre-survey', step: 1, step1Done: false, facts: [time, ['Closes', `${closes}, when the event starts`], privacy], why: registered,
     }
     case 'reminder_pre': return {
-      subject: `Reminder: your before-survey for ${t} closes soon`, preheader: 'There\'s still time to answer before the event starts.',
-      heading: 'Your before-survey closes soon',
+      subject: `Reminder: your pre-survey for ${t} closes soon`, preheader: 'There\'s still time to answer before the event starts.',
+      heading: 'Your pre-survey closes soon',
       lead: 'We haven\'t received your answers yet. Please answer before the event starts, so we can see what you take away from it.',
-      button: 'Answer the before-survey', step: 1, step1Done: false, facts: [time, ['Closes', closes], privacy], why: registered,
+      button: 'Answer the pre-survey', step: 1, step1Done: false, facts: [time, ['Closes', closes], privacy], why: registered,
     }
     case 'confirmation': return {
-      subject: 'Thanks! Keep this email for your after-survey link', preheader: 'Your personal link for the after-survey is inside.',
+      subject: 'Thanks! Keep this email for your post-survey link', preheader: 'Your personal link for the post-survey is inside.',
       heading: 'Thank you! Please keep this email',
-      lead: 'Your before-survey answers are saved. When the event ends, the button below opens your after-survey, and your answers are matched without typing anything.',
-      button: 'My after-survey link', step: 2, step1Done: true,
+      lead: 'Your pre-survey answers are saved. When the event ends, the button below opens your post-survey, and your answers are matched without typing anything.',
+      button: 'My post-survey link', step: 2, step1Done: true,
       facts: [['Opens', c.opensAt ? `${formatEmailTime(c.opensAt)}, when the event ends` : 'when the event ends'], ['Closes', closes], time],
-      why: 'You received this email because you answered the before-survey with this address.',
+      why: 'You received this email because you answered the pre-survey with this address.',
     }
     case 'invite_post': return {
       subject: `How did ${t} go? 2-minute survey`, preheader: 'Tell us what you took away. It takes about 2 minutes.',
       heading: 'How did it go?',
-      lead: 'Thank you for joining. Please tell us what you took away; we compare your answers with the before-survey to see the event\'s impact.',
-      button: 'Start the after-survey', step: 2, step1Done: false, facts: [time, ['Closes', closes], privacy], why: registered,
+      lead: 'Thank you for joining. Please tell us what you took away; we compare your answers with the pre-survey to see the event\'s impact.',
+      button: 'Start the post-survey', step: 2, step1Done: false, facts: [time, ['Closes', closes], privacy], why: registered,
     }
     case 'reminder_post': return {
-      subject: `Reminder: tell us how ${t} went`, preheader: 'Your after-survey is still open. It takes about 2 minutes.',
-      heading: 'Your after-survey is still open',
+      subject: `Reminder: tell us how ${t} went`, preheader: 'Your post-survey is still open. It takes about 2 minutes.',
+      heading: 'Your post-survey is still open',
       lead: 'You answered before the event; one more short survey and we can see what it changed for you.',
-      button: 'Answer the after-survey', step: 2, step1Done: true, facts: [time, ['Closes', closes], privacy], why: registered,
+      button: 'Answer the post-survey', step: 2, step1Done: true, facts: [time, ['Closes', closes], privacy], why: registered,
     }
   }
 }

@@ -13,12 +13,12 @@ const MAX_LISTED = 6
 function When({ survey }: { survey: SurveyListItem }) {
   if (survey.status === 'draft') {
     return survey.preOpensAt
-      ? <>Before-survey opens <LocalDateTime iso={survey.preOpensAt} withYear /></>
+      ? <>Pre-survey opens <LocalDateTime iso={survey.preOpensAt} withYear /></>
       : <>Survey windows not set yet</>
   }
   return survey.afterOpen
-    ? <>After-survey closes <LocalDateTime iso={survey.postClosesAt} withYear /></>
-    : <>After-survey opens <LocalDateTime iso={survey.postOpensAt} withYear /></>
+    ? <>Post-survey closes <LocalDateTime iso={survey.postClosesAt} withYear /></>
+    : <>Post-survey opens <LocalDateTime iso={survey.postOpensAt} withYear /></>
 }
 
 // Active surveys (soonest closing first) and drafts, with how far each has got
@@ -63,7 +63,7 @@ export default async function OverviewSurveys() {
                         <span className="shrink-0 text-xs tabular-nums">{s.progress.matched} matched · {formatRate(s.progress.matchRate)}</span>
                       </div>
                     ) : (
-                      <p className="text-xs">Matching starts when the after-survey opens</p>
+                      <p className="text-xs">Matching starts when the post-survey opens</p>
                     )}
                     <p className="text-xs text-muted-foreground tabular-nums">
                       {s.progress.participants} people · {s.progress.pre} answered before · {s.progress.post} after

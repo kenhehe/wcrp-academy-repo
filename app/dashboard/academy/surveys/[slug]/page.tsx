@@ -63,7 +63,7 @@ export default async function SurveyPage({ params, searchParams }: PageProps) {
           { value: progress.matched,               label: 'matched (both)' },
           { value: formatRate(progress.matchRate), label: 'match rate' },
         ]
-      : [{ value: <LocalDateTime iso={survey.post_opens_at} dateOnly fallback="—" />, label: 'after-survey opens' }]),
+      : [{ value: <LocalDateTime iso={survey.post_opens_at} dateOnly fallback="—" />, label: 'post-survey opens' }]),
   ]
 
   return (

@@ -28,7 +28,7 @@ export default async function SurveysPage({ searchParams }: PageProps) {
   const surveys = await getSurveyList()
   const shown   = statusFilter ? surveys.filter(s => s.status === statusFilter) : surveys
   const totals  = sumProgress(surveys.map(s => s.progress))
-  // Only surveys whose after-survey has opened can have matches yet
+  // Only surveys whose post-survey has opened can have matches yet
   const rated   = sumProgress(surveys.filter(s => s.afterOpen).map(s => s.progress))
   const count   = (status: SurveyStatus) => surveys.filter(s => s.status === status).length
 
@@ -48,7 +48,7 @@ export default async function SurveysPage({ searchParams }: PageProps) {
             gave which answer.
           </>
         }
-        description="Before and after surveys on Academy events"
+        description="Pre- and post-surveys on Academy events"
         actions={
           <>
             <Link href="/dashboard/academy/core-questions" className={buttonVariants({ variant: 'outline' })}>
@@ -70,8 +70,8 @@ export default async function SurveysPage({ searchParams }: PageProps) {
           label="Match rate"
           value={formatRate(rated.matchRate)}
           sub={rated.pre > 0
-            ? `${rated.matched} of ${rated.pre} who answered before also answered after (surveys whose after-survey has opened)`
-            : 'Shows once people answer an after-survey'}
+            ? `${rated.matched} of ${rated.pre} who answered before also answered after (surveys whose post-survey has opened)`
+            : 'Shows once people answer an post-survey'}
         />
         <StatTile label="Needs review" value={totals.flagged} sub="Repeat answers given by typing an email" />
       </div>
@@ -82,7 +82,7 @@ export default async function SurveysPage({ searchParams }: PageProps) {
             <ClipboardList className="size-8 text-muted-foreground" aria-hidden="true" />
             <p className="font-medium">No surveys yet</p>
             <p className="max-w-sm text-sm text-muted-foreground">
-              Pick an Academy event, set when its before and after surveys open, and add any questions of your own.
+              Pick an Academy event, set when its pre- and post-surveys open, and add any questions of your own.
             </p>
             <Link href="/dashboard/academy/surveys/new" className={buttonVariants({ variant: 'outline' })}>
               <Plus data-icon="inline-start" aria-hidden="true" />

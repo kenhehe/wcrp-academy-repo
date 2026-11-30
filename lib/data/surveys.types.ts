@@ -157,7 +157,7 @@ export interface SurveyAdminLogRow {
 
 // Shown before the questions (draft wording, docs/surveys/PLAN.md section 8)
 export const SURVEY_CONSENT =
-  'Your answers help the WCRP Academy understand the impact of its events. Answers are analysed anonymously and used only by the Academy. Your email is used only to send you survey links and is deleted 24 months after the event.'
+  'Your answers will help the WCRP Academy assess the quality of its events. Answers are analysed anonymously and used only by the Academy. Your email is used only to send you survey links and is deleted 24 months after the event.'
 
 export const SURVEY_STATUS_LABELS: Record<SurveyStatus, string> = {
   draft:  'Draft',
@@ -222,7 +222,7 @@ export interface NewSurveyInput extends SurveyDetailsInput {
 
 export interface SurveyProgress {
   participants: number
-  pre:          number          // accepted before-survey answers
+  pre:          number          // accepted pre-survey answers
   post:         number
   matched:      number          // answered both
   flagged:      number          // flagged duplicates waiting for review
@@ -271,7 +271,7 @@ export interface SurveyListItem {
   preOpensAt:    string | null
   postOpensAt:   string | null
   postClosesAt:  string | null
-  afterOpen:     boolean   // the after-survey has opened (until then there's no match rate)
+  afterOpen:     boolean   // the post-survey has opened (until then there's no match rate)
   progress:      SurveyProgress
 }
 
@@ -281,7 +281,7 @@ export interface SurveyDetail {
   questions:    SurveyQuestionItem[]
   progress:     SurveyProgress
   locked:       boolean   // someone has answered: questions can't change
-  afterOpen:    boolean   // the after-survey has opened
+  afterOpen:    boolean   // the post-survey has opened
 }
 
 // One Academy catalogue event in the New survey picker

@@ -37,7 +37,7 @@ export default async function SurveyPreviewPage({ params, searchParams }: PagePr
               aria-current={s === stage ? 'page' : undefined}
               className={buttonVariants({ variant: s === stage ? 'default' : 'outline', size: 'sm' })}
             >
-              {s === 'pre' ? 'Before-survey' : 'After-survey'}
+              {s === 'pre' ? 'Pre-survey' : 'Post-survey'}
             </Link>
           ))}
         </nav>

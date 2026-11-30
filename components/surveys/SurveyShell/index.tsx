@@ -12,7 +12,7 @@ export default function SurveyShell({ title, stage, minutes, children }: SurveyS
         {stage && (
           <p className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium">
             <Clock className="size-3.5" aria-hidden="true" />
-            {stage === 'pre' ? 'Before-survey' : 'After-survey'}
+            {stage === 'pre' ? 'Pre-survey' : 'Post-survey'}
             {minutes !== undefined && ` · about ${minutes} minute${minutes === 1 ? '' : 's'}`}
           </p>
         )}

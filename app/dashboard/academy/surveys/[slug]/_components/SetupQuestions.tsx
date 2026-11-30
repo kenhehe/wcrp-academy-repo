@@ -80,7 +80,7 @@ export default function SetupQuestions({ surveyId, slug, questions, locked }: Pr
         <div role="group" aria-label="Show the questions of" className="flex gap-2">
           {(['pre', 'post'] as const).map(s => (
             <Button key={s} size="sm" variant={stage === s ? 'default' : 'outline'} aria-pressed={stage === s} onClick={() => setStage(s)}>
-              {s === 'pre' ? 'Before-survey' : 'After-survey'} · {counts[s]}
+              {s === 'pre' ? 'Pre-survey' : 'Post-survey'} · {counts[s]}
             </Button>
           ))}
         </div>
@@ -137,11 +137,11 @@ export default function SetupQuestions({ surveyId, slug, questions, locked }: Pr
           )}
           <Link href={`/dashboard/academy/surveys/${slug}/preview?stage=pre`} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'sm:ml-auto')}>
             <Eye data-icon="inline-start" aria-hidden="true" />
-            Preview before-survey
+            Preview pre-survey
           </Link>
           <Link href={`/dashboard/academy/surveys/${slug}/preview?stage=post`} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
             <Eye data-icon="inline-start" aria-hidden="true" />
-            Preview after-survey
+            Preview post-survey
           </Link>
         </div>
       </CardContent>

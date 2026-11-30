@@ -155,7 +155,7 @@ export async function sendSurveyEmails(db: SupabaseClient, { surveyId, kind, job
   return { sent, failed, waiting, reason }
 }
 
-// The thank-you with the after-survey link, right after a before-survey answered by QR
+// The thank-you with the post-survey link, right after a pre-survey answered by QR
 export async function sendConfirmation(db: SupabaseClient, participantId: string): Promise<boolean> {
   const row = must('participant query', await db.from('survey_event_participants')
     .select('id,survey_event_id,survey_people(email)').eq('id', participantId).maybeSingle()) as unknown as

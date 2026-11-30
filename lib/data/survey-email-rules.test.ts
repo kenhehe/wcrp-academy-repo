@@ -49,7 +49,7 @@ describe('wantsEmail', () => {
     expect(wantsEmail('invite_post', both, false)).toBe(false)
   })
 
-  it('reminds about the after-survey only people who answered before', () => {
+  it('reminds about the post-survey only people who answered before', () => {
     expect(wantsEmail('reminder_post', before, false)).toBe(true)
     expect(wantsEmail('reminder_post', none, false)).toBe(false)
     expect(wantsEmail('reminder_post', both, false)).toBe(false)

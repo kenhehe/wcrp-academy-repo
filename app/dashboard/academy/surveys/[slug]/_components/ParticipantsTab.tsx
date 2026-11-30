@@ -271,10 +271,10 @@ export default function ParticipantsTab({ surveyId, surveyStatus, participants }
                   </TableCell>
                   <TableCell className="pr-4">
                     <span className="flex justify-end">
-                      <Button variant="ghost" size="icon-sm" aria-label={`Copy ${p.email}'s before-survey link`} title="Copy before-survey link" disabled={!p.email} onClick={() => copyLink(p, 'pre')}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Copy ${p.email}'s pre-survey link`} title="Copy pre-survey link" disabled={!p.email} onClick={() => copyLink(p, 'pre')}>
                         <Link2 aria-hidden="true" />
                       </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Copy ${p.email}'s after-survey link`} title="Copy after-survey link" disabled={!p.email} onClick={() => copyLink(p, 'post')}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Copy ${p.email}'s post-survey link`} title="Copy post-survey link" disabled={!p.email} onClick={() => copyLink(p, 'post')}>
                         <Copy aria-hidden="true" />
                       </Button>
                       <Button variant="ghost" size="icon-sm" aria-label={`Remove ${p.email}`} title="Remove (only if they haven't answered)" onClick={() => remove(p)}>

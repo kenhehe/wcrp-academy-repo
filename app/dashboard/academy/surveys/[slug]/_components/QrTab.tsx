@@ -8,7 +8,7 @@ import { surveyLink, surveysBaseUrl } from '@/lib/surveys/base-url'
 import CopyLinkButton from './CopyLinkButton'
 
 // QR codes tab: one code per stage, without a token (people who scan type their email once;
-// the phone is remembered for the after-survey). Codes are always black on white, whatever
+// the phone is remembered for the post-survey). Codes are always black on white, whatever
 // the theme, so every phone camera reads them; PNG at print size, SVG for any size.
 export default async function QrTab({ survey }: { survey: SurveyEventRow }) {
   const base = await surveysBaseUrl()
@@ -32,7 +32,7 @@ export default async function QrTab({ survey }: { survey: SurveyEventRow }) {
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
         Download a code and send it to the presenter for their slides, or print it. People who scan it type their
-        email once; the same phone is remembered for the after-survey.
+        email once; the same phone is remembered for the post-survey.
       </p>
       {survey.status === 'draft' && (
         <p className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2.5 text-sm">
@@ -51,7 +51,7 @@ export default async function QrTab({ survey }: { survey: SurveyEventRow }) {
         {codes.map(c => (
           <Card key={c.stage}>
             <CardHeader>
-              <CardTitle>{c.stage === 'pre' ? 'Before-survey' : 'After-survey'} QR code</CardTitle>
+              <CardTitle>{c.stage === 'pre' ? 'Pre-survey' : 'Post-survey'} QR code</CardTitle>
               <CardDescription>
                 Open <LocalDateTime iso={c.opens} /> to <LocalDateTime iso={c.closes} withYear />, your time.
                 {c.stage === 'post' && ' Before it opens, the code shows a "not open yet" page.'}

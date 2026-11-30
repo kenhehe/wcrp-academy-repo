@@ -89,7 +89,7 @@ export async function submitAnswers(
   const outcome = await saveAnswers(db, { participantId: who.participantId, stage, channel, byToken, values: checked.values })
   await rememberPerson(who.personId)
 
-  // Answered the before-survey without their own link (QR): email them the after link.
+  // Answered the pre-survey without their own link (QR): email them the after link.
   // A failed email doesn't undo the answers; it's in the email log for the admins.
   let confirmationSent = false
   if (stage === 'pre' && !byToken && outcome === 'accepted') {

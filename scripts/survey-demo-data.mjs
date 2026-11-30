@@ -271,7 +271,7 @@ async function seed() {
               }
           }
           if (!value) continue
-          // After-survey scales: the person's before answer (or a fresh one) plus this event's gain
+          // Post-survey scales: the person's before answer (or a fresh one) plus this event's gain
           if (value.value_number === null) {
             const prev = preValues.get(q.key) ?? likert(normal(r, q.base ?? level, 0.6))
             value.value_number = likert(prev + normal(r, q.gain ?? d.gain, 0.65))

@@ -119,11 +119,11 @@ export interface ParticipantListItem {
 }
 
 export const EMAIL_KIND_LABELS: Record<EmailKind, string> = {
-  invite_pre:    'Before-survey invite',
-  reminder_pre:  'Before-survey reminder',
+  invite_pre:    'Pre-survey invite',
+  reminder_pre:  'Pre-survey reminder',
   confirmation:  'Thank-you with after link',
-  invite_post:   'After-survey invite',
-  reminder_post: 'After-survey reminder',
+  invite_post:   'Post-survey invite',
+  reminder_post: 'Post-survey reminder',
 }
 
 export function participantStatus(f: ParticipantFacts): ParticipantStatus {

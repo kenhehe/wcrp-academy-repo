@@ -30,7 +30,7 @@ export default async function SurveyStagePage({ params, searchParams }: PageProp
   if (stage !== 'pre' && stage !== 'post') notFound()
   const db = createAdminClient()
   const survey = await loadPublicSurvey(db, slug, stage)
-  const label = stage === 'pre' ? 'before-survey' : 'after-survey'
+  const label = stage === 'pre' ? 'pre-survey' : 'post-survey'
 
   if (!survey) {
     return <Notice title="Survey not available"><p>This survey doesn&apos;t exist or isn&apos;t open. Check the link, or ask the event organisers.</p></Notice>

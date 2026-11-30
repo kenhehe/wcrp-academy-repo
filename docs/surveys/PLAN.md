@@ -190,7 +190,7 @@ Rules:
 ## 8. Participant pages
 
 - `/s/[slug]/pre` and `/s/[slug]/post`, mobile first, accessible (labels, keyboard, contrast), no third-party scripts.
-- Flow: resolve identity → check the window ("not open yet" / "closed") → consent → questions → submit → thank you (before: "We'll email you the link to the after-survey").
+- Flow: resolve identity → check the window ("not open yet" / "closed") → consent → questions → submit → thank you (before: "We'll email you the link to the post-survey").
 - Consent (draft): "Your answers help the WCRP Academy understand the impact of its events. Answers are analysed anonymously and used only by the Academy. Your email is used only to send you survey links and is deleted 24 months after the event."
 - Times on the page are shown in the participant's own local time.
 
@@ -220,11 +220,11 @@ Rules:
 
 | Kind | When | To |
 |---|---|---|
-| `invite_pre` | When the before-survey opens | Everyone imported |
-| `reminder_pre` | 24 h before the before-survey closes | Not answered before |
-| `confirmation` | Right after a before-survey answered without a personal link (QR) | That person; includes their personal after link |
-| `invite_post` | When the after-survey opens | Everyone in the survey |
-| `reminder_post` | 1 h and 24 h after the after-survey opens, and 24 h before it closes | Answered before, not after |
+| `invite_pre` | When the pre-survey opens | Everyone imported |
+| `reminder_pre` | 24 h before the pre-survey closes | Not answered before |
+| `confirmation` | Right after a pre-survey answered without a personal link (QR) | That person; includes their personal after link |
+| `invite_post` | When the post-survey opens | Everyone in the survey |
+| `reminder_post` | 1 h and 24 h after the post-survey opens, and 24 h before it closes | Answered before, not after |
 
 **Look:** the newsletter's dark header with the logo and its dark footer (logo, social icons, website, why you got this). The body is our own: event name, a plain headline, a two-step before/after tracker, a details box (time needed, opens/closes, privacy), a button in the survey page's blue, a backup link, privacy line. The footer link is **"Stop reminders for this survey"**, never a newsletter unsubscribe.
 

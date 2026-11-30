@@ -97,7 +97,7 @@ export default function SendTab({ surveyId, status, overview }: { surveyId: stri
             <CardDescription>Each person gets their own link. Only people who haven&apos;t answered that survey yet are emailed.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {([['invite_pre', 'Before-survey invite', overview.open.pre], ['invite_post', 'After-survey invite', overview.open.post]] as const).map(([kind, label, open]) => (
+            {([['invite_pre', 'Pre-survey invite', overview.open.pre], ['invite_post', 'Post-survey invite', overview.open.post]] as const).map(([kind, label, open]) => (
               <div key={kind} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
                 <span className="text-sm">
                   <span className="block font-medium">{label}</span>

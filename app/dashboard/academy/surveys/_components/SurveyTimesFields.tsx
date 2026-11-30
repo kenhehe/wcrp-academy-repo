@@ -16,10 +16,10 @@ import {
 } from '@/lib/data/survey-setup'
 
 const WINDOW_LABELS: Record<WindowKey, string> = {
-  preOpensAt:   'Before-survey opens',
-  preClosesAt:  'Before-survey closes',
-  postOpensAt:  'After-survey opens',
-  postClosesAt: 'After-survey closes',
+  preOpensAt:   'Pre-survey opens',
+  preClosesAt:  'Pre-survey closes',
+  postOpensAt:  'Post-survey opens',
+  postClosesAt: 'Post-survey closes',
 }
 
 const show = (value: string) => {
@@ -64,7 +64,7 @@ export default function SurveyTimesFields({ value, onChange, disabled, noEvent }
       {complete && (
         <ol aria-label="Survey timeline" className="grid overflow-hidden rounded-lg border text-sm sm:grid-cols-[1fr_0.8fr_1fr]">
           <li className="flex flex-col gap-0.5 px-3 py-2.5">
-            <span className="text-xs font-medium text-muted-foreground">Before-survey</span>
+            <span className="text-xs font-medium text-muted-foreground">Pre-survey</span>
             {show(windows.preOpensAt)} to {show(windows.preClosesAt)}
           </li>
           <li className="flex flex-col gap-0.5 border-t bg-muted/50 px-3 py-2.5 sm:border-t-0 sm:border-l">
@@ -72,7 +72,7 @@ export default function SurveyTimesFields({ value, onChange, disabled, noEvent }
             {noEvent ? 'None' : eventDays ?? 'No dates'}
           </li>
           <li className="flex flex-col gap-0.5 border-t px-3 py-2.5 sm:border-t-0 sm:border-l">
-            <span className="text-xs font-medium text-muted-foreground">After-survey</span>
+            <span className="text-xs font-medium text-muted-foreground">Post-survey</span>
             {show(windows.postOpensAt)} to {show(windows.postClosesAt)}
           </li>
         </ol>
@@ -92,8 +92,8 @@ export default function SurveyTimesFields({ value, onChange, disabled, noEvent }
         <div className="space-y-1">
           {eventDays && (
             <p className="text-xs text-muted-foreground">
-              Suggested from the catalogue dates: the before-survey opens a week ahead and closes at 09:00 on the
-              first day; the after-survey opens at 17:00 on the last day and stays open two weeks. Change any
+              Suggested from the catalogue dates: the pre-survey opens a week ahead and closes at 09:00 on the
+              first day; the post-survey opens at 17:00 on the last day and stays open two weeks. Change any
               time to match the sessions.
             </p>
           )}

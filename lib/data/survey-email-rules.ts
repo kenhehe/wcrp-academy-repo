@@ -1,7 +1,7 @@
 // Pure: when each scheduled survey email goes out, from the survey's windows (the defaults
 // in docs/surveys/PLAN.md section 9). A survey gets one job per rule when it opens; the
 // Send tab switches rules on and off. The thank-you email isn't scheduled: it goes the
-// moment someone answers the before-survey by QR code.
+// moment someone answers the pre-survey by QR code.
 import type { EmailKind, SurveyEventRow } from './surveys.types'
 
 type Windows = Pick<SurveyEventRow, 'pre_opens_at' | 'pre_closes_at' | 'post_opens_at' | 'post_closes_at'>
@@ -19,12 +19,12 @@ const HOUR = 3_600_000
 const shift = (iso: string | null, ms: number) => (iso ? new Date(new Date(iso).getTime() + ms).toISOString() : null)
 
 export const EMAIL_RULES: EmailRule[] = [
-  { rule: 'pre_open',             kind: 'invite_pre',    stage: 'pre',  label: 'Before-survey invite, when it opens',          audience: 'Everyone on the list who hasn\'t answered yet',      at: w => w.pre_opens_at },
-  { rule: 'pre_close_minus_24h',  kind: 'reminder_pre',  stage: 'pre',  label: 'Before-survey reminder, 24 h before it closes', audience: 'People who haven\'t answered the before-survey',       at: w => shift(w.pre_closes_at, -24 * HOUR) },
-  { rule: 'post_open',            kind: 'invite_post',   stage: 'post', label: 'After-survey invite, when it opens',           audience: 'Everyone who hasn\'t answered the after-survey',      at: w => w.post_opens_at },
-  { rule: 'post_open_plus_1h',    kind: 'reminder_post', stage: 'post', label: 'After-survey reminder, 1 h after it opens',     audience: 'People who answered before but not after',           at: w => shift(w.post_opens_at, HOUR) },
-  { rule: 'post_open_plus_24h',   kind: 'reminder_post', stage: 'post', label: 'After-survey reminder, 24 h after it opens',    audience: 'People who answered before but not after',           at: w => shift(w.post_opens_at, 24 * HOUR) },
-  { rule: 'post_close_minus_24h', kind: 'reminder_post', stage: 'post', label: 'After-survey reminder, 24 h before it closes',  audience: 'People who answered before but not after',           at: w => shift(w.post_closes_at, -24 * HOUR) },
+  { rule: 'pre_open',             kind: 'invite_pre',    stage: 'pre',  label: 'Pre-survey invite, when it opens',          audience: 'Everyone on the list who hasn\'t answered yet',      at: w => w.pre_opens_at },
+  { rule: 'pre_close_minus_24h',  kind: 'reminder_pre',  stage: 'pre',  label: 'Pre-survey reminder, 24 h before it closes', audience: 'People who haven\'t answered the pre-survey',       at: w => shift(w.pre_closes_at, -24 * HOUR) },
+  { rule: 'post_open',            kind: 'invite_post',   stage: 'post', label: 'Post-survey invite, when it opens',           audience: 'Everyone who hasn\'t answered the post-survey',      at: w => w.post_opens_at },
+  { rule: 'post_open_plus_1h',    kind: 'reminder_post', stage: 'post', label: 'Post-survey reminder, 1 h after it opens',     audience: 'People who answered before but not after',           at: w => shift(w.post_opens_at, HOUR) },
+  { rule: 'post_open_plus_24h',   kind: 'reminder_post', stage: 'post', label: 'Post-survey reminder, 24 h after it opens',    audience: 'People who answered before but not after',           at: w => shift(w.post_opens_at, 24 * HOUR) },
+  { rule: 'post_close_minus_24h', kind: 'reminder_post', stage: 'post', label: 'Post-survey reminder, 24 h before it closes',  audience: 'People who answered before but not after',           at: w => shift(w.post_closes_at, -24 * HOUR) },
 ]
 
 // When a rule fires for these windows; null when it would fall outside its survey's window

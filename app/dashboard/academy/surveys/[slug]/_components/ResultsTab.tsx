@@ -146,7 +146,7 @@ export default async function ResultsTab({ surveyId, progress }: { surveyId: str
         <Card>
           <CardHeader>
             <CardTitle>Who answered</CardTitle>
-            <CardDescription>From the before-survey. Counts under 5 are shown as &quot;fewer than 5&quot;.</CardDescription>
+            <CardDescription>From the pre-survey. Counts under 5 are shown as &quot;fewer than 5&quot;.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6 md:grid-cols-2">
             {r.who.map(w => (
