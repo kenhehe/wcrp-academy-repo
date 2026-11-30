@@ -4,7 +4,7 @@
 // personal link, remove or merge. Emails and statuses only; answers never appear here.
 import { useMemo, useState, useTransition } from 'react'
 import { toast } from 'sonner'
-import { AlertTriangle, Check, CircleDashed, Copy, Flag, Footprints, Link2, Mail, Merge, Search, Trash2, Upload } from 'lucide-react'
+import { AlertTriangle, Check, CircleDashed, Copy, Flag, Footprints, Link2, Mail, Merge, RotateCw, Search, Trash2, Upload } from 'lucide-react'
 import StatusBadge from '@/components/base/StatusBadge'
 import type { StatusTone } from '@/components/base/StatusBadge/types'
 import { Button } from '@/components/ui/button'
@@ -23,7 +23,7 @@ import {
 import type { SubmissionStage, SurveyStatus } from '@/lib/data/surveys.types'
 import { cn } from '@/lib/utils'
 import type { ImportSummary } from '@/lib/surveys/participants'
-import { importParticipants, mergeParticipants, participantLink, removeParticipant } from '../../participant-actions'
+import { importParticipants, mergeParticipants, participantLink, removeParticipant, resendConfirmation } from '../../participant-actions'
 
 const PAGE = 50
 
@@ -187,6 +187,18 @@ export default function ParticipantsTab({ surveyId, surveyStatus, participants }
     })
   }
 
+  function resend(p: ParticipantListItem) {
+    startTransition(async () => {
+      try {
+        const result = await resendConfirmation(surveyId, p.id)
+        if (!result.ok) { toast.error(result.error); return }
+        toast.success(`Confirmation email sent to ${p.email}`)
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Could not resend it')
+      }
+    })
+  }
+
   function merge() {
     if (!merging || pair.length !== 2) return
     const other = pair.find(p => p.id !== merging.keep)!
@@ -277,6 +289,11 @@ export default function ParticipantsTab({ surveyId, surveyStatus, participants }
                       <Button variant="ghost" size="icon-sm" aria-label={`Copy ${p.email}'s post-survey link`} title="Copy post-survey link" disabled={!p.email} onClick={() => copyLink(p, 'post')}>
                         <Copy aria-hidden="true" />
                       </Button>
+                      {p.status.bounced && (
+                        <Button variant="ghost" size="icon-sm" aria-label={`Resend confirmation email to ${p.email}`} title="Resend the thank-you / post-survey link email" disabled={!p.email} onClick={() => resend(p)}>
+                          <RotateCw aria-hidden="true" />
+                        </Button>
+                      )}
                       <Button variant="ghost" size="icon-sm" aria-label={`Remove ${p.email}`} title="Remove (only if they haven't answered)" onClick={() => remove(p)}>
                         <Trash2 aria-hidden="true" />
                       </Button>

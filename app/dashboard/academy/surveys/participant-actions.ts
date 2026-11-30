@@ -12,6 +12,7 @@ import type { ActionResult, SubmissionStage } from '@/lib/data/surveys.types'
 import { importEmails, mergeParticipantRows, removeParticipantRow, type ImportSummary } from '@/lib/surveys/participants'
 import { participantToken } from '@/lib/surveys/tokens'
 import { surveyLink, surveysBaseUrl } from '@/lib/surveys/base-url'
+import { sendConfirmation } from '@/lib/surveys/email/send'
 
 const MAX_IMPORT = 5000
 const fail = (error: string) => ({ ok: false as const, error })
@@ -52,6 +53,24 @@ export async function mergeParticipants(surveyId: string, keepId: string, mergeI
   const result = await mergeParticipantRows(db, surveyId, keepId, mergeId, user.id)
   if ('error' in result) return fail(result.error)
   await logAction(db, user.id, 'participant.merge', surveyId, { kept: keepId, merged: mergeId })
+
+  revalidatePath('/dashboard/academy/surveys', 'layout')
+  return { ok: true }
+}
+
+// Retries the thank-you-with-post-link email (the one sent right after a pre-survey answer) for
+// one person whose earlier attempt failed or bounced. Other email kinds (invites, reminders) are
+// sent in batches by sendSurveyEmails/the 10-minute cron, not one-off here.
+export async function resendConfirmation(surveyId: string, participantId: string): Promise<ActionResult> {
+  const user = await requireAcademyAdmin()
+  const db = createAdminClient()
+  const row = must('participant query', await db.from('survey_event_participants')
+    .select('id').eq('id', participantId).eq('survey_event_id', surveyId).maybeSingle())
+  if (!row) return fail('That person is no longer in this survey.')
+
+  const sent = await sendConfirmation(db, participantId)
+  await logAction(db, user.id, 'participant.resend_confirmation', surveyId, { participant_id: participantId, sent })
+  if (!sent) return fail('Could not send it - check the Send tab for the reason (e.g. email not set up, or the daily limit).')
 
   revalidatePath('/dashboard/academy/surveys', 'layout')
   return { ok: true }
