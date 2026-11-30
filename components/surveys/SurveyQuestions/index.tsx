@@ -2,12 +2,13 @@
 
 // The questions as a participant sees them: phone-first, large tap targets, native inputs
 // (fieldset + legend) so screen readers and keyboards work without extra wiring.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { AnswerValue, SurveyQuestionView, SurveyQuestionsProps } from './types'
 
-// Above this many tiles, a plain scroll (e.g. a full country list) is unusable on a phone:
-// show a filter box instead of changing how options are stored or answered.
+// Above this many choices, a plain stacked list (e.g. a full country list) is unusable on a
+// phone: single_choice switches to a closed dropdown with a search box (Combobox, below);
+// multi_choice keeps the filterable tile list, since a closed trigger can't show several picks.
 const FILTER_ABOVE = 8
 
 const TILE = cn(
@@ -54,6 +55,84 @@ function Likert({ q, value, onChange, disabled }: { q: SurveyQuestionView; value
         </div>
       )}
     </>
+  )
+}
+
+// A closed trigger that opens a search box + listbox below it, for single_choice questions with
+// too many options to stack as tiles (e.g. 198 countries). Closes on pick, Escape, or outside click.
+function Combobox({ q, value, onChange, disabled }: { q: SurveyQuestionView; value: AnswerValue | undefined; onChange: (v: string) => void; disabled?: boolean }) {
+  const options = q.options ?? []
+  const [open, setOpen] = useState(false)
+  const [filter, setFilter] = useState('')
+  const rootRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const visible = filter.trim()
+    ? options.filter(o => o.toLowerCase().includes(filter.trim().toLowerCase()))
+    : options
+
+  useEffect(() => {
+    if (!open) return
+    inputRef.current?.focus()
+    const onPointerDown = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(o => !o)}
+        className={cn(
+          'flex min-h-12 w-full items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-4 text-left text-[15px] transition-colors',
+          'focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default',
+        )}
+      >
+        <span className={cn(!value && 'text-muted-foreground')}>{typeof value === 'string' && value ? value : 'Select…'}</span>
+        <span aria-hidden="true" className={cn('text-muted-foreground transition-transform', open && 'rotate-180')}>▾</span>
+      </button>
+      {open && (
+        <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border bg-background shadow-lg">
+          <input
+            ref={inputRef}
+            type="text"
+            value={filter}
+            onChange={e => setFilter(e.target.value)}
+            placeholder={`Search ${options.length} choices…`}
+            aria-label={`Search ${options.length} choices`}
+            className="w-full border-b border-border px-3 py-2.5 text-base outline-none"
+          />
+          <div role="listbox" className="max-h-64 overflow-y-auto p-1">
+            {visible.length === 0 && <p className="px-3 py-2.5 text-sm text-muted-foreground">No matches for &quot;{filter}&quot;.</p>}
+            {visible.map(option => (
+              <button
+                key={option}
+                type="button"
+                role="option"
+                aria-selected={value === option}
+                onClick={() => { onChange(option); setFilter(''); setOpen(false) }}
+                className={cn(
+                  'block w-full rounded-md px-3 py-2.5 text-left text-[15px] hover:bg-muted',
+                  value === option && 'bg-primary text-primary-foreground hover:bg-primary',
+                )}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -129,7 +208,9 @@ export default function SurveyQuestions({ questions, values, onChange, disabled 
             <legend className="contents"><Heading q={q} index={i} total={questions.length} /></legend>
             {q.type === 'likert_5'
               ? <Likert q={q} value={value} onChange={v => onChange(q.versionId, v)} disabled={disabled} />
-              : <Choices q={q} value={value} onChange={v => onChange(q.versionId, v)} multi={q.type === 'multi_choice'} disabled={disabled} />}
+              : q.type === 'single_choice' && (q.options ?? []).length > FILTER_ABOVE
+                ? <Combobox q={q} value={value} onChange={v => onChange(q.versionId, v)} disabled={disabled} />
+                : <Choices q={q} value={value} onChange={v => onChange(q.versionId, v)} multi={q.type === 'multi_choice'} disabled={disabled} />}
           </fieldset>
         )
       })}
