@@ -232,7 +232,7 @@ export const getSurveyParticipants = cache(async (surveyId: string): Promise<Par
       personId:     p.person_id,
       email:        p.survey_people?.email ?? null,
       source:       p.source,
-      status:       participantStatus({ source: p.source, submissions: subs, emails: sent }),
+      status:       participantStatus({ source: p.source, submissions: subs, emails: sent.map(e => ({ kind: e.kind, status: e.status, at: e.sent_at })) }),
       lastActivity: events[0] ?? null,
     }
   })

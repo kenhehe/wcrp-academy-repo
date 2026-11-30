@@ -98,7 +98,7 @@ export const PARTICIPANT_STATE_LABELS: Record<ParticipantState, string> = {
 export interface ParticipantFacts {
   source:      ParticipantSource
   submissions: { stage: SubmissionStage; status: SubmissionStatus }[]
-  emails:      { kind: EmailKind; status: EmailLogStatus }[]
+  emails:      { kind: EmailKind; status: EmailLogStatus; at: string }[]
 }
 
 export interface ParticipantStatus {
@@ -134,10 +134,15 @@ export function participantStatus(f: ParticipantFacts): ParticipantStatus {
     : accepted.has('post') ? 'after_only'
     : f.emails.some(e => e.status === 'sent') ? 'invited'
     : 'not_started'
+  // Only the most recent attempt per kind counts: a resend that succeeds clears an earlier
+  // failure, rather than leaving "Email failed" shown forever once any attempt ever failed.
+  const latestByKind = new Map<EmailKind, EmailLogStatus>()
+  for (const e of [...f.emails].sort((a, b) => a.at.localeCompare(b.at))) latestByKind.set(e.kind, e.status)
+
   return {
     state,
     walkIn:  f.source === 'walk_in',
-    bounced: f.emails.some(e => e.status !== 'sent'),
+    bounced: [...latestByKind.values()].some(status => status !== 'sent'),
     flagged: f.submissions.filter(s => s.status === 'flagged_duplicate').length,
   }
 }

@@ -45,7 +45,7 @@ describe('participantStatus', () => {
 
   it('follows the participant from not started to matched', () => {
     expect(participantStatus(base).state).toBe('not_started')
-    expect(participantStatus({ ...base, emails: [{ kind: 'invite_pre', status: 'sent' }] }).state).toBe('invited')
+    expect(participantStatus({ ...base, emails: [{ kind: 'invite_pre', status: 'sent', at: '2026-01-01' }] }).state).toBe('invited')
     expect(participantStatus({ ...base, submissions: [{ stage: 'pre', status: 'accepted' }] }).state).toBe('before_only')
     expect(participantStatus({ ...base, submissions: [{ stage: 'post', status: 'accepted' }] }).state).toBe('after_only')
     expect(participantStatus({ ...base, submissions: [{ stage: 'pre', status: 'accepted' }, { stage: 'post', status: 'accepted' }] }).state).toBe('matched')
@@ -55,8 +55,30 @@ describe('participantStatus', () => {
     const s = participantStatus({
       source: 'walk_in',
       submissions: [{ stage: 'pre', status: 'flagged_duplicate' }],
-      emails: [{ kind: 'invite_pre', status: 'bounced' }],
+      emails: [{ kind: 'invite_pre', status: 'bounced', at: '2026-01-01' }],
     })
     expect(s).toEqual({ state: 'not_started', walkIn: true, bounced: true, flagged: 1 })
+  })
+
+  it('clears bounced once the most recent attempt of that kind succeeds (a resend)', () => {
+    const resent = participantStatus({
+      ...base,
+      emails: [
+        { kind: 'confirmation', status: 'failed', at: '2026-11-30T11:24:00Z' },
+        { kind: 'confirmation', status: 'sent', at: '2026-11-30T12:08:00Z' },
+      ],
+    })
+    expect(resent.bounced).toBe(false)
+
+    // A different kind still failing (most recently) keeps it bounced
+    const stillFailing = participantStatus({
+      ...base,
+      emails: [
+        { kind: 'confirmation', status: 'failed', at: '2026-11-30T11:24:00Z' },
+        { kind: 'confirmation', status: 'sent', at: '2026-11-30T12:08:00Z' },
+        { kind: 'invite_post', status: 'bounced', at: '2026-12-01T09:00:00Z' },
+      ],
+    })
+    expect(stillFailing.bounced).toBe(true)
   })
 })
