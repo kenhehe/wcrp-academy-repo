@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   catalogueDayToLocalInput, checkQuestionInput, coreKey, checkSurveyTimes, checkTitle, describeTimeZone,
   estimateMinutes, eventFromCatalogue, eventHasEnded, formatCatalogueDays, formatUtcOffset, fromLocalInput,
-  normalizeQuestionInput, questionsForStage, resolveSurveyTimes, slugify, stageWindow, suggestWindows, surveyableEvents,
-  toLocalInput, uniqueSlug, windowsVsEvent,
+  normalizeQuestionInput, parseMaxChoices, questionsForStage, resolveSurveyTimes, slugify, stageWindow, suggestWindows,
+  surveyableEvents, toLocalInput, uniqueSlug, windowsVsEvent,
 } from './survey-setup'
 import type { CatalogueOption, QuestionInput } from './surveys.types'
 
@@ -244,5 +244,18 @@ describe('questionsForStage / estimateMinutes', () => {
     expect(estimateMinutes([])).toBe(1)
     expect(estimateMinutes(items)).toBe(1)
     expect(estimateMinutes([...items, ...items, ...items])).toBe(3)
+  })
+})
+
+describe('parseMaxChoices', () => {
+  it('reads a number word or digits out of "select up to N"', () => {
+    expect(parseMaxChoices('Which sessions were most useful to you? (select up to two)')).toBe(2)
+    expect(parseMaxChoices('Pick your top tools (Select Up To 3)')).toBe(3)
+    expect(parseMaxChoices('Favourite colour (select up to twelve)')).toBe(12)
+  })
+
+  it('returns null with no such phrase, or a word it doesn\'t know', () => {
+    expect(parseMaxChoices('Which sessions were most useful to you?')).toBeNull()
+    expect(parseMaxChoices('Pick some (select up to several)')).toBeNull()
   })
 })

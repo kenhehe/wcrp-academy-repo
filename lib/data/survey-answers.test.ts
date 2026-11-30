@@ -6,6 +6,7 @@ const Q: AnswerQuestion[] = [
   { versionId: 'one',    type: 'single_choice', text: 'Career stage?',  options: ['Student', 'Senior'], isRequired: true },
   { versionId: 'many',   type: 'multi_choice',  text: 'Tools?',         options: ['R', 'Python', 'Julia'], isRequired: false },
   { versionId: 'words',  type: 'text',          text: 'Feedback?',      options: null, isRequired: false },
+  { versionId: 'capped', type: 'multi_choice',  text: 'Sessions? (select up to two)', options: ['A', 'B', 'C'], isRequired: false },
 ]
 
 describe('checkAnswers', () => {
@@ -28,6 +29,13 @@ describe('checkAnswers', () => {
     expect(checkAnswers(Q, { scale: 3, one: 'Professor' })).toMatchObject({ versionId: 'one' })
     expect(checkAnswers(Q, { scale: 3, one: 'Senior', many: ['Fortran'] })).toMatchObject({ versionId: 'many' })
     expect(checkAnswers(Q, { scale: 3, one: 'Senior', words: 'x'.repeat(2001) })).toMatchObject({ versionId: 'words' })
+  })
+
+  it('caps a multi_choice question whose text says "select up to N"', () => {
+    expect(checkAnswers(Q, { scale: 3, one: 'Senior', capped: ['A', 'B'] })).toMatchObject({
+      values: new Map([['scale', { value_number: 3, value_text: null, value_choices: null }], ['one', { value_number: null, value_text: null, value_choices: ['Senior'] }], ['capped', { value_number: null, value_text: null, value_choices: ['A', 'B'] }]]),
+    })
+    expect(checkAnswers(Q, { scale: 3, one: 'Senior', capped: ['A', 'B', 'C'] })).toEqual({ error: 'Pick at most 2 for: Sessions? (select up to two)', versionId: 'capped' })
   })
 
   it('ignores answers to questions this stage doesn\'t ask', () => {

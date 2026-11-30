@@ -3,6 +3,7 @@
 // The questions as a participant sees them: phone-first, large tap targets, native inputs
 // (fieldset + legend) so screen readers and keyboards work without extra wiring.
 import { useEffect, useRef, useState } from 'react'
+import { parseMaxChoices } from '@/lib/data/survey-setup'
 import { cn } from '@/lib/utils'
 import type { AnswerValue, SurveyQuestionView, SurveyQuestionsProps } from './types'
 
@@ -143,8 +144,17 @@ function Choices({ q, value, onChange, multi, disabled }: { q: SurveyQuestionVie
   const visible = filter.trim()
     ? options.filter(o => o.toLowerCase().includes(filter.trim().toLowerCase()))
     : options
+  // "(select up to N)" in the question text caps how many boxes can be ticked at once -
+  // lib/data/survey-answers.ts enforces the same limit server-side on submit.
+  const max = multi ? parseMaxChoices(q.text) : null
+  const atMax = Boolean(max && picked.length >= max)
   return (
     <div className="flex flex-col gap-2">
+      {max && (
+        <p className="text-xs text-muted-foreground">
+          {picked.length} of {max} selected
+        </p>
+      )}
       {options.length > FILTER_ABOVE && (
         <input
           type="text"
@@ -159,24 +169,28 @@ function Choices({ q, value, onChange, multi, disabled }: { q: SurveyQuestionVie
       {options.length > FILTER_ABOVE && visible.length === 0 && (
         <p className="text-sm text-muted-foreground">No matches for &quot;{filter}&quot;.</p>
       )}
-      {visible.map(option => (
-        <label key={option} className="relative">
-          <input
-            type={multi ? 'checkbox' : 'radio'}
-            name={q.versionId}
-            value={option}
-            checked={multi ? picked.includes(option) : value === option}
-            onChange={e => {
-              if (!multi) return onChange(option)
-              const next = e.target.checked ? [...picked, option] : picked.filter(o => o !== option)
-              onChange(next.length > 0 ? next : undefined)
-            }}
-            disabled={disabled}
-            className="peer sr-only"
-          />
-          <span className={cn(TILE, 'px-4 text-[15px]')}>{option}</span>
-        </label>
-      ))}
+      {visible.map(option => {
+        const isChecked = multi ? picked.includes(option) : value === option
+        const boxDisabled = disabled || (multi && atMax && !isChecked)
+        return (
+          <label key={option} className="relative">
+            <input
+              type={multi ? 'checkbox' : 'radio'}
+              name={q.versionId}
+              value={option}
+              checked={isChecked}
+              onChange={e => {
+                if (!multi) return onChange(option)
+                const next = e.target.checked ? [...picked, option] : picked.filter(o => o !== option)
+                onChange(next.length > 0 ? next : undefined)
+              }}
+              disabled={boxDisabled}
+              className="peer sr-only"
+            />
+            <span className={cn(TILE, 'px-4 text-[15px]', boxDisabled && !isChecked && 'opacity-50')}>{option}</span>
+          </label>
+        )
+      })}
     </div>
   )
 }

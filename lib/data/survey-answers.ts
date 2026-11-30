@@ -1,5 +1,6 @@
 // Pure: checks a participant's answers against the questions their stage asks and turns
 // them into survey_answers values. The submit action runs it on whatever the browser sent.
+import { parseMaxChoices } from './survey-setup'
 import type { SurveyQuestionItem } from './surveys.types'
 
 export type AnswerQuestion = Pick<SurveyQuestionItem, 'versionId' | 'type' | 'text' | 'options' | 'isRequired'>
@@ -37,6 +38,8 @@ export function checkAnswers(
       if (Array.isArray(given) && given.length > 0) {
         const picked = [...new Set(given.map(String))]
         if (picked.some(p => !options.includes(p))) return { error: `Pick from the choices given for: ${q.text}`, versionId: q.versionId }
+        const max = parseMaxChoices(q.text)
+        if (max && picked.length > max) return { error: `Pick at most ${max} for: ${q.text}`, versionId: q.versionId }
         value = { value_number: null, value_text: null, value_choices: options.filter(o => picked.includes(o)) }
       }
     } else if (q.type === 'text') {

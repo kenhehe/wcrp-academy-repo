@@ -294,3 +294,22 @@ export function estimateMinutes(items: Pick<SurveyQuestionItem, 'type'>[]): numb
   const seconds = items.reduce((sum, q) => sum + (q.type === 'text' ? 40 : 10), 0)
   return Math.max(1, Math.round(seconds / 60))
 }
+
+// ─── multi_choice selection limits ─────────────────────────────────────────────
+
+const NUMBER_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6,
+  seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+}
+
+// A multi_choice question's text can say "(select up to N)" (digits or a number word, case
+// insensitive) to cap how many options someone may pick. Pure text parsing rather than a schema
+// column: it keeps the limit next to the wording an admin already has to get right, with nothing
+// else to keep in sync. Returns null when the text has no such phrase (no limit).
+export function parseMaxChoices(text: string): number | null {
+  const m = text.match(/select up to (\d+|[a-z]+)/i)
+  if (!m) return null
+  const word = m[1].toLowerCase()
+  const n = /^\d+$/.test(word) ? Number(word) : NUMBER_WORDS[word]
+  return n && n > 0 ? n : null
+}
