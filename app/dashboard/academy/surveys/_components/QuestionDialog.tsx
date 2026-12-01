@@ -31,14 +31,15 @@ interface Props {
   title:         string
   description?:  string
   lockShape?:    boolean   // core question edit: answer type and stage can't change
+  forceStage?:   QuestionStage   // survey already has answers: a new question can only be asked at this stage
   notice?:       React.ReactNode
   onSave:        (question: QuestionInput) => Promise<string | null> | string | null
 }
 
-function QuestionForm({ initial, onSave, onCancel, lockShape, notice }: { initial: QuestionInput; onSave: Props['onSave']; onCancel: () => void; lockShape?: boolean; notice?: React.ReactNode }) {
+function QuestionForm({ initial, onSave, onCancel, lockShape, forceStage, notice }: { initial: QuestionInput; onSave: Props['onSave']; onCancel: () => void; lockShape?: boolean; forceStage?: QuestionStage; notice?: React.ReactNode }) {
   const [text, setText]           = useState(initial.text)
   const [type, setType]           = useState<EditableQuestionType>(initial.type)
-  const [stage, setStage]         = useState<QuestionStage>(initial.stage)
+  const [stage, setStage]         = useState<QuestionStage>(forceStage ?? initial.stage)
   const [options, setOptions]     = useState(initial.options.join('\n'))
   const [minLabel, setMinLabel]   = useState(initial.scaleMinLabel)
   const [maxLabel, setMaxLabel]   = useState(initial.scaleMaxLabel)
@@ -78,7 +79,7 @@ function QuestionForm({ initial, onSave, onCancel, lockShape, notice }: { initia
         </div>
         <div className="space-y-2">
           <Label htmlFor="q-stage">Asked</Label>
-          <Select value={stage} onValueChange={v => { if (v) setStage(v as QuestionStage) }} items={STAGE_ITEMS} disabled={lockShape}>
+          <Select value={stage} onValueChange={v => { if (v) setStage(v as QuestionStage) }} items={STAGE_ITEMS} disabled={lockShape || !!forceStage}>
             <SelectTrigger id="q-stage" className="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               {QUESTION_STAGES.map(s => <SelectItem key={s} value={s}>{QUESTION_STAGE_LABELS[s]}</SelectItem>)}
@@ -88,6 +89,8 @@ function QuestionForm({ initial, onSave, onCancel, lockShape, notice }: { initia
       </div>
       {lockShape ? (
         <p className="text-xs text-muted-foreground">The answer type and when it&apos;s asked stay fixed, so results stay comparable. To change those, retire this question and add a new one.</p>
+      ) : forceStage ? (
+        <p className="text-xs text-muted-foreground">People have already answered, so a new question can only be asked after the event.</p>
       ) : stage === 'both' && (
         <p className="text-xs text-muted-foreground">Asked before and after, so results show how answers changed.</p>
       )}
@@ -123,7 +126,7 @@ function QuestionForm({ initial, onSave, onCancel, lockShape, notice }: { initia
   )
 }
 
-export default function QuestionDialog({ open, onOpenChange, initial = BLANK_QUESTION, title, description, lockShape, notice, onSave }: Props) {
+export default function QuestionDialog({ open, onOpenChange, initial = BLANK_QUESTION, title, description, lockShape, forceStage, notice, onSave }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
@@ -132,7 +135,7 @@ export default function QuestionDialog({ open, onOpenChange, initial = BLANK_QUE
           <DialogDescription>{description ?? 'A question of this event\'s own, on top of the core questions every survey asks.'}</DialogDescription>
         </DialogHeader>
         {/* Mounted only while open, so each opening starts from `initial` */}
-        {open && <QuestionForm initial={initial} onSave={onSave} onCancel={() => onOpenChange(false)} lockShape={lockShape} notice={notice} />}
+        {open && <QuestionForm initial={forceStage ? { ...initial, stage: forceStage } : initial} onSave={onSave} onCancel={() => onOpenChange(false)} lockShape={lockShape} forceStage={forceStage} notice={notice} />}
       </DialogContent>
     </Dialog>
   )

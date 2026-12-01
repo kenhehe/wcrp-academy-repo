@@ -287,7 +287,12 @@ export async function addSurveyQuestion(surveyId: string, raw: QuestionInput): P
   if ('error' in read) return fail(read.error)
 
   const db = createAdminClient()
-  if (await isSurveyLocked(db, surveyId)) return fail(LOCKED)
+  // Once anyone has answered, a new question can still be added for the post-survey — nobody who
+  // already answered needed a "before" for it. A new pre/both question would leave their
+  // before/after comparison incomplete, so that stays blocked.
+  if (await isSurveyLocked(db, surveyId) && read.question.stage !== 'post') {
+    return fail('People have already answered, so a new question can only be asked after the event (post-survey).')
+  }
   const current = await fetchSurveyQuestions(db, surveyId)
   if (current.filter(q => !q.isCore).length >= MAX_OWN_QUESTIONS) return fail(`Keep it to ${MAX_OWN_QUESTIONS} questions of your own or fewer.`)
 

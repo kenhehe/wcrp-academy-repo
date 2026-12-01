@@ -129,12 +129,11 @@ export default function SetupQuestions({ surveyId, slug, questions, locked }: Pr
           ))}
         </ol>
         <div className="flex flex-wrap items-center gap-2">
-          {!locked && (
-            <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'add' })}>
-              <Plus data-icon="inline-start" aria-hidden="true" />
-              Add a question
-            </Button>
-          )}
+          <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'add' })}>
+            <Plus data-icon="inline-start" aria-hidden="true" />
+            Add a question
+          </Button>
+          {locked && <span className="text-xs text-muted-foreground">Post-survey only, since people have already answered</span>}
           <Link href={`/dashboard/academy/surveys/${slug}/preview?stage=pre`} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'sm:ml-auto')}>
             <Eye data-icon="inline-start" aria-hidden="true" />
             Preview pre-survey
@@ -151,6 +150,7 @@ export default function SetupQuestions({ surveyId, slug, questions, locked }: Pr
         onOpenChange={open => { if (!open) setDialog(null) }}
         initial={dialog?.mode === 'edit' ? asInput(dialog.item) : undefined}
         title={dialog?.mode === 'edit' ? 'Edit question' : 'Add a question'}
+        forceStage={dialog?.mode === 'add' && locked ? 'post' : undefined}
         onSave={saveQuestion}
       />
     </Card>
