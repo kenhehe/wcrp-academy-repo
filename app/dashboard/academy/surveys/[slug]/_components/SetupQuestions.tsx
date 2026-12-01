@@ -1,7 +1,10 @@
 'use client'
 
-// Setup tab: the questions each stage asks. Core questions are fixed; the event's own can be
-// added, edited, removed and reordered until someone answers (then everything locks).
+// Setup tab: the questions each stage asks. Core questions are fixed. The event's own can be
+// added, edited, removed and reordered until THAT question has an answer of its own — an
+// unanswered post-survey question stays editable even after the pre-survey has answers, since
+// editing it can't invalidate anything that's already been submitted. Once the survey as a
+// whole has any answer, a brand-new question can still be added, but only for the post-survey.
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
@@ -19,10 +22,11 @@ import { addSurveyQuestion, moveSurveyQuestion, removeSurveyQuestion, updateSurv
 import QuestionDialog from '../../_components/QuestionDialog'
 
 interface Props {
-  surveyId:  string
-  slug:      string
-  questions: SurveyQuestionItem[]
-  locked:    boolean
+  surveyId:           string
+  slug:               string
+  questions:          SurveyQuestionItem[]
+  locked:             boolean
+  answeredVersionIds: string[]
 }
 
 const asInput = (q: SurveyQuestionItem): QuestionInput => ({
@@ -35,11 +39,12 @@ const asInput = (q: SurveyQuestionItem): QuestionInput => ({
   isRequired:    q.isRequired,
 })
 
-export default function SetupQuestions({ surveyId, slug, questions, locked }: Props) {
+export default function SetupQuestions({ surveyId, slug, questions, locked, answeredVersionIds }: Props) {
   const [stage, setStage]   = useState<SubmissionStage>('pre')
   const [dialog, setDialog] = useState<{ mode: 'add' } | { mode: 'edit'; item: SurveyQuestionItem } | null>(null)
   const [pending, startTransition] = useTransition()
 
+  const answered = new Set(answeredVersionIds)
   const shown = questionsForStage(questions, stage)
   const counts = { pre: questionsForStage(questions, 'pre').length, post: questionsForStage(questions, 'post').length }
 
@@ -89,7 +94,8 @@ export default function SetupQuestions({ surveyId, slug, questions, locked }: Pr
         {locked && (
           <p className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2.5 text-sm">
             <Lock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-            Questions are locked: people have already answered. Locking keeps every answer comparable.
+            People have already answered: a question with answers of its own can&apos;t change, and a new question can
+            only be asked after the event. Unanswered questions can still be edited, reordered or removed.
           </p>
         )}
         <ol className={cn('divide-y rounded-lg border', pending && 'opacity-60')}>
@@ -105,7 +111,7 @@ export default function SetupQuestions({ surveyId, slug, questions, locked }: Pr
               {q.isCore
                 ? <StatusBadge tone="info" icon={Lock}>Core v{q.version}</StatusBadge>
                 : <StatusBadge tone="neutral">This event</StatusBadge>}
-              {!locked && (
+              {!answered.has(q.versionId) && (
                 <span className="flex shrink-0 items-center">
                   <Button variant="ghost" size="icon-sm" aria-label={`Move "${q.text}" up`} disabled={i === 0 || pending}
                     onClick={() => act(() => moveSurveyQuestion(surveyId, q.versionId, 'up', stage))}>
@@ -150,7 +156,7 @@ export default function SetupQuestions({ surveyId, slug, questions, locked }: Pr
         onOpenChange={open => { if (!open) setDialog(null) }}
         initial={dialog?.mode === 'edit' ? asInput(dialog.item) : undefined}
         title={dialog?.mode === 'edit' ? 'Edit question' : 'Add a question'}
-        forceStage={dialog?.mode === 'add' && locked ? 'post' : undefined}
+        forceStage={locked ? 'post' : undefined}
         onSave={saveQuestion}
       />
     </Card>

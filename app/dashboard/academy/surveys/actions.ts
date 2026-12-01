@@ -9,7 +9,7 @@ import { requireAcademyAdmin } from '@/lib/auth/guards'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { must } from '@/lib/supabase/must'
 import { resolveStatus, type AcademyEventRow } from '@/lib/data/academy-events.types'
-import { fetchCoreQuestions, fetchSurveyQuestions, isSurveyLocked } from '@/lib/data/surveys'
+import { fetchCoreQuestions, fetchSurveyQuestions, isQuestionAnswered, isSurveyLocked } from '@/lib/data/surveys'
 import {
   checkQuestionInput, checkSurveyTimes, checkTitle, eventHasEnded, normalizeQuestionInput, questionsForStage, slugify,
   uniqueSlug,
@@ -103,12 +103,14 @@ async function deleteUnusedOwnQuestions(db: SupabaseClient, questionIds: string[
   }
 }
 
-// The survey's question by version, if it's still there and can still change
+// The survey's question by version, if it's still there and can still change. It locks on its
+// own once IT has an answer — not whenever anything else in the survey does, so an unanswered
+// post-survey question stays editable after the pre-survey already has responses.
 async function editableQuestion(db: SupabaseClient, surveyId: string, versionId: string): Promise<{ item: SurveyQuestionItem; all: SurveyQuestionItem[] } | { error: string }> {
-  if (await isSurveyLocked(db, surveyId)) return { error: LOCKED }
   const all = await fetchSurveyQuestions(db, surveyId)
   const item = all.find(q => q.versionId === versionId)
   if (!item) return { error: 'That question is no longer in this survey. Refresh the page.' }
+  if (await isQuestionAnswered(db, surveyId, versionId)) return { error: LOCKED }
   return { item, all }
 }
 
@@ -321,6 +323,11 @@ export async function updateSurveyQuestion(surveyId: string, versionId: string, 
   const found = await editableQuestion(db, surveyId, versionId)
   if ('error' in found) return fail(found.error)
   if (found.item.isCore) return fail('Core questions are the same in every survey and can\'t be changed here.')
+  // Once the survey as a whole has an answer, this question (itself still unanswered) can only
+  // move to post-survey-only — the same rule as adding a brand-new question (see addSurveyQuestion)
+  if (read.question.stage !== 'post' && await isSurveyLocked(db, surveyId)) {
+    return fail('People have already answered, so this question can only be asked after the event (post-survey).')
+  }
 
   const uses = await db.from('survey_event_questions')
     .select('survey_event_id', { count: 'exact', head: true })

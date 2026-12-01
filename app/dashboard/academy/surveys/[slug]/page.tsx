@@ -53,7 +53,7 @@ export default async function SurveyPage({ params, searchParams }: PageProps) {
   const tab: SurveyTabId = SURVEY_TABS.find(t => t.id === sp.tab)?.id ?? 'setup'
   const detail = await getSurveyBySlug(slug)
   if (!detail) notFound()
-  const { survey, academyEvent, questions, progress, locked, afterOpen, canOpenPostNow } = detail
+  const { survey, academyEvent, questions, progress, locked, answeredVersionIds, afterOpen, canOpenPostNow } = detail
 
   const funnel = [
     { value: progress.participants, label: 'participants' },
@@ -184,7 +184,7 @@ export default async function SurveyPage({ params, searchParams }: PageProps) {
           </Card>
         </div>
 
-        <SetupQuestions surveyId={survey.id} slug={slug} questions={questions} locked={locked} />
+        <SetupQuestions surveyId={survey.id} slug={slug} questions={questions} locked={locked} answeredVersionIds={answeredVersionIds} />
 
         {survey.status === 'draft' && !locked && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed p-4">

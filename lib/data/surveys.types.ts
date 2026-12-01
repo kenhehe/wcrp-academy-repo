@@ -280,9 +280,10 @@ export interface SurveyDetail {
   academyEvent: SurveyAcademyEvent | null
   questions:    SurveyQuestionItem[]
   progress:     SurveyProgress
-  locked:         boolean   // someone has answered: questions can't change
-  afterOpen:      boolean   // the post-survey has opened
-  canOpenPostNow: boolean   // active, and the post window hasn't opened or closed yet
+  locked:             boolean    // someone has answered: new pre/both questions can't be added
+  answeredVersionIds: string[]   // question versions with at least one answer: those can't change
+  afterOpen:          boolean   // the post-survey has opened
+  canOpenPostNow:     boolean   // active, and the post window hasn't opened or closed yet
 }
 
 // One Academy catalogue event in the New survey picker

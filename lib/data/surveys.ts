@@ -92,6 +92,30 @@ export async function isSurveyLocked(db: SupabaseClient, surveyId: string): Prom
   return (rows ?? []).length > 0
 }
 
+// True once this one question version already has an answer: editing it would silently change
+// what past answers mean, so it locks on its own even while other questions in the same survey
+// (not yet answered) can still change
+export async function isQuestionAnswered(db: SupabaseClient, surveyId: string, versionId: string): Promise<boolean> {
+  const rows = must('question answer lock query', await db
+    .from('survey_answers')
+    .select('id,survey_submissions!inner(survey_event_participants!inner(survey_event_id))')
+    .eq('question_version_id', versionId)
+    .eq('survey_submissions.survey_event_participants.survey_event_id', surveyId)
+    .limit(1))
+  return (rows ?? []).length > 0
+}
+
+// Every question version of this survey that already has an answer — Setup uses this to offer
+// edit/remove/reorder per question instead of locking the whole list at once
+export async function fetchAnsweredVersionIds(db: SupabaseClient, surveyId: string): Promise<Set<string>> {
+  const rows = await fetchAllRows<{ id: string; question_version_id: string }>('answered questions query', (from, to) => db
+    .from('survey_answers')
+    .select('id,question_version_id,survey_submissions!inner(survey_event_participants!inner(survey_event_id))')
+    .eq('survey_submissions.survey_event_participants.survey_event_id', surveyId)
+    .order('id').range(from, to))
+  return new Set(rows.map(r => r.question_version_id))
+}
+
 async function fetchProgressRefs(db: SupabaseClient, surveyId?: string) {
   const participants = await fetchAllRows<ParticipantRef>('survey participants query', (from, to) => {
     let q = db.from('survey_event_participants').select('id,survey_event_id')
@@ -143,13 +167,15 @@ export const getSurveyBySlug = cache(async (slug: string): Promise<SurveyDetail 
   if (!row) return null
 
   const { academy_events: academyEvent, ...survey } = row
-  const [questions, progress, locked] = await Promise.all([
+  const [questions, progress, locked, answeredVersionIds] = await Promise.all([
     fetchSurveyQuestions(db, survey.id),
     fetchProgressRefs(db, survey.id),
     isSurveyLocked(db, survey.id),
+    fetchAnsweredVersionIds(db, survey.id),
   ])
   return {
     survey, academyEvent, questions, locked,
+    answeredVersionIds: [...answeredVersionIds],
     progress:       progress.get(survey.id) ?? emptyProgress(),
     afterOpen:      hasOpened(survey.post_opens_at),
     canOpenPostNow: stageWindow(survey.status, survey.post_opens_at, survey.post_closes_at, Date.now()) === 'not_open',
